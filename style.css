@@ -51,7 +51,7 @@ a { color: var(--floor); }
 .stage:focus-visible { outline-offset: -6px; }
 .stage img { image-rendering: pixelated; }
 .name { margin: 14px 12px 0; font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
-.warning { margin: 6px 14px 0; font-size: 14px; }
+.note { margin: 6px 14px 0; font-size: 14px; }
 .get {
   display: inline-block;
   margin: 10px 0 18px;
