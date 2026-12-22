@@ -32,12 +32,19 @@ async function findPets() {
 // Turns a path such as "pets/AI Pet.pgbud" into a working address
 const address = (path) => path.split("/").map(encodeURIComponent).join("/");
 
-// The folder picks the tab: pets/ai, pets/devs or pets/community. Anywhere else,
-// a name that starts with "AI " means AI, and the rest was drawn by the devs.
+// The folder picks the tab: pets/ai, pets/devs or pets/community. Pets lying
+// anywhere else only show up under "All".
+const FOLDERS = ["ai", "devs", "community"];
+const nameOf = (path) => path.split("/").pop();
 function tabOf(path) {
   const folder = path.split("/").slice(0, -1).pop()?.toLowerCase();
-  if (["ai", "devs", "community"].includes(folder)) return folder;
-  return /^AI /i.test(path.split("/").pop()) ? "ai" : "devs";
+  return FOLDERS.includes(folder) ? folder : "";
+}
+
+// A pet that was sorted into a folder hides its old copy outside the folders.
+function withoutOldCopies(paths) {
+  const sorted = new Set(paths.filter(tabOf).map(nameOf));
+  return paths.filter((path) => tabOf(path) || !sorted.has(nameOf(path)));
 }
 
 async function readPet(path) {
@@ -144,7 +151,7 @@ tabs.addEventListener("click", (event) => {
 search.addEventListener("input", filter);
 
 async function start() {
-  const paths = await findPets();
+  const paths = withoutOldCopies(await findPets());
   const results = await Promise.allSettled(paths.map(readPet));
   const broken = [];
   results.forEach((result, i) => {

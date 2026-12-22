@@ -3,10 +3,10 @@
 "use strict";
 
 const PETS = [
-  "pets/AI Markiplier.pgbud",
-  "pets/Claude.pgbud",
-  "pets/Codex.pgbud",
-  "pets/Copilot.pgbud",
-  "pets/Gemini.pgbud",
-  "pets/Microslop.pgbud",
+  "pets/ai/AI Markiplier.pgbud",
+  "pets/devs/Claude.pgbud",
+  "pets/devs/Codex.pgbud",
+  "pets/devs/Copilot.pgbud",
+  "pets/devs/Gemini.pgbud",
+  "pets/devs/Microslop.pgbud",
 ];
