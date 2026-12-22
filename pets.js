@@ -3,10 +3,15 @@
 "use strict";
 
 const PETS = [
+  "pets/ai/AI Cartoon MrBeast Mascot.pgbud",
   "pets/ai/AI Markiplier.pgbud",
+  "pets/ai/AI Miku.pgbud",
+  "pets/ai/AI MrBeast.pgbud",
+  "pets/ai/AI Teto.pgbud",
   "pets/devs/Claude.pgbud",
   "pets/devs/Codex.pgbud",
   "pets/devs/Copilot.pgbud",
   "pets/devs/Gemini.pgbud",
-  "pets/devs/Microslop.pgbud",
+  "pets/devs/GrokBot.pgbud",
+  "pets/devs/microslop.pgbud",
 ];

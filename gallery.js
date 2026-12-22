@@ -7,25 +7,31 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const owner = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i)?.[1];
 const project = location.pathname.split("/")[1] || `${owner}.github.io`;
 
-// Asks GitHub which pets were uploaded. It answers 60 times an hour for each
-// internet connection, so the last answer is kept for when it refuses.
+// Asks GitHub which pets were uploaded. It answers only 60 times an hour for
+// each internet connection, so an answer is used again for a few minutes, and
+// when GitHub refuses, the last answer and the list in pets.js fill in.
+const KEEP_MINUTES = 3;
 async function findPets() {
   if (!owner) return PETS;
-  const saved = `pets of ${owner}/${project}`;
+  const key = `pet list of ${owner}/${project}`;
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(key));
+  } catch {}
+  const age = Date.now() - saved?.time;
+  if (age >= 0 && age < KEEP_MINUTES * 60000) return saved.paths;
   try {
     const answer = await fetch(`https://api.github.com/repos/${owner}/${project}/git/trees/HEAD?recursive=1`, { signal: AbortSignal.timeout(6000) });
     if (!answer.ok) throw new Error(`GitHub answered ${answer.status}`);
     const { tree } = await answer.json();
     const paths = tree.map((file) => file.path).filter((path) => /\.pgbud$/i.test(path));
-    localStorage.setItem(saved, JSON.stringify(paths));
+    try {
+      localStorage.setItem(key, JSON.stringify({ time: Date.now(), paths }));
+    } catch {} // storage is blocked
     return paths;
   } catch (error) {
     console.warn("Using the saved list of pets:", error.message);
-    try {
-      return JSON.parse(localStorage.getItem(saved)) ?? PETS;
-    } catch {
-      return PETS;
-    }
+    return [...new Set([...(saved?.paths ?? []), ...PETS])];
   }
 }
 
