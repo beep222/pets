@@ -22,6 +22,32 @@ header p { max-width: 56ch; margin: 12px 0 32px; color: var(--soft); }
 a { color: var(--floor); }
 :focus-visible { outline: 3px solid var(--floor); outline-offset: 3px; }
 
+.finder {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+#tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+#tabs button, #search {
+  padding: 8px 16px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}
+#tabs button { cursor: pointer; }
+#tabs button:hover { border-color: var(--floor); }
+#tabs [aria-pressed="true"] { background: var(--floor); color: light-dark(#fff, #1f1b26); font-weight: 600; }
+#search { flex: 0 1 260px; min-width: 0; border-color: light-dark(#8b8398, #7d778a); }
+#empty { margin: 0 0 48px; color: var(--soft); }
+#empty:empty { display: none; }
+section { margin-bottom: 36px; }
+section p { margin: 0; max-width: 75ch; }
+section ul { max-width: 75ch; margin: 8px 0; padding-left: 24px; }
+
 #pets {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));

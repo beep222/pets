@@ -32,20 +32,33 @@ async function findPets() {
 // Turns a path such as "pets/AI Pet.pgbud" into a working address
 const address = (path) => path.split("/").map(encodeURIComponent).join("/");
 
+// The folder picks the tab: pets/ai, pets/devs or pets/community. Anywhere else,
+// a name that starts with "AI " means AI, and the rest was drawn by the devs.
+function tabOf(path) {
+  const folder = path.split("/").slice(0, -1).pop()?.toLowerCase();
+  if (["ai", "devs", "community"].includes(folder)) return folder;
+  return /^AI /i.test(path.split("/").pop()) ? "ai" : "devs";
+}
+
 async function readPet(path) {
   const answer = await fetch(address(path));
   if (!answer.ok) throw new Error("missing file");
-  const { format, pet, mind } = await answer.json();
+  const file = await answer.json();
+  const { format, pet, mind } = file;
   if (format !== "page-buddy-pet" || !pet.images.stand) throw new Error("not a pet file");
   for (const picture of Object.values(pet.images)) {
     if (!/^data:image\/(png|gif|webp|jpeg);base64,/.test(picture.src)) throw new Error("odd picture");
   }
+  // The file name is the pet's name, also inside the file people download
+  pet.label = path.split("/").pop().replace(/\.pgbud$/i, "");
   const extra = mind?.messages?.length ? "This file includes saved chats." : mind?.prompt ? "Comes with its own personality for the AI chat." : "";
-  return { pet, extra };
+  return { file, pet, extra };
 }
 
-function makeCard(path, { pet, extra }) {
+function makeCard(path, { file, pet, extra }) {
   const card = document.createElement("li");
+  card.dataset.tab = tabOf(path);
+  card.dataset.name = pet.label.toLowerCase();
   const { images } = pet;
   // Whole-number zoom keeps the pixels even
   const zoom = Math.max(1, Math.min(6, Math.floor(170 / Math.max(images.stand.w, images.stand.h))));
@@ -86,7 +99,7 @@ function makeCard(path, { pet, extra }) {
   name.textContent = pet.label;
   const get = document.createElement("a");
   get.className = "get";
-  get.href = address(path);
+  get.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/octet-stream" }));
   get.download = path.split("/").pop();
   get.textContent = "Download";
   get.setAttribute("aria-label", `Download ${pet.label}`);
@@ -101,6 +114,34 @@ function makeCard(path, { pet, extra }) {
   card.append(get);
   return card;
 }
+
+// ---------- Tabs and search ----------
+
+const tabs = document.getElementById("tabs");
+const search = document.getElementById("search");
+const empty = document.getElementById("empty");
+let tab = "all";
+
+function filter() {
+  const words = search.value.trim().toLowerCase();
+  let shown = 0;
+  for (const card of list.children) {
+    card.hidden = (tab !== "all" && card.dataset.tab !== tab) || !card.dataset.name.includes(words);
+    if (!card.hidden) shown++;
+  }
+  if (shown) empty.textContent = "";
+  else if (words) empty.textContent = `No pets here called "${search.value.trim()}".`;
+  else empty.textContent = tab === "community" ? "No community pets yet. Yours could be the first!" : "No pets here yet.";
+}
+
+tabs.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  tab = button.dataset.tab;
+  for (const other of tabs.children) other.setAttribute("aria-pressed", other === button);
+  filter();
+});
+search.addEventListener("input", filter);
 
 async function start() {
   const paths = await findPets();
@@ -117,6 +158,7 @@ async function start() {
       : `Couldn't load ${broken.join(", ")}. New pets can take a few minutes to show up.`;
     problem.hidden = false;
   }
+  filter();
 }
 
 if (owner) {

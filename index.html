@@ -14,8 +14,27 @@
   <p>Pixel pets that walk, climb and nap on your web pages. Click one to make it happy, then take it home.</p>
 </header>
 <main>
+  <div class="finder">
+    <div id="tabs" role="group" aria-label="Show pets">
+      <button type="button" data-tab="all" aria-pressed="true">All</button>
+      <button type="button" data-tab="ai" aria-pressed="false">AI</button>
+      <button type="button" data-tab="devs" aria-pressed="false">Drawn by devs</button>
+      <button type="button" data-tab="community" aria-pressed="false">Community</button>
+    </div>
+    <input id="search" type="search" placeholder="Search pets" aria-label="Search pets" autocomplete="off">
+  </div>
   <p id="problem" role="alert" hidden></p>
   <ul id="pets"></ul>
+  <p id="empty" role="status"></p>
+  <section>
+    <h2>Share or commission a pet</h2>
+    <p>Write to <a href="mailto:PageBuddy@proton.me?subject=Page%20Buddy%20pet">PageBuddy@proton.me</a>.</p>
+    <ul>
+      <li><b>To share your own pet:</b> attach its .pgbud file or all of its sprites as PNG pictures, and say what it's called. Only standing is required. Walking, climbing, sitting, sleeping, happy and falling are optional.</li>
+      <li><b>To commission a pet:</b> describe it, and attach any sprites or drawings you already have.</li>
+    </ul>
+    <p>A .pgbud file includes your chats with the pet, so clear its memory before you send it. Only send art you made or are allowed to share.</p>
+  </section>
   <section>
     <h2>How to add a pet</h2>
     <ol>
